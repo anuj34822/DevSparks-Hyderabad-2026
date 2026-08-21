@@ -7,6 +7,8 @@ public class TransferForm extends ActionForm {
     private String toAccountNumber;
     private String amount;
     private String description;
+    private String csrfToken;  // Issue #2
+
     public String getFromAccountId() { return fromAccountId; }
     public void setFromAccountId(String fromAccountId) { this.fromAccountId = fromAccountId; }
     public String getToAccountNumber() { return toAccountNumber; }
@@ -15,4 +17,6 @@ public class TransferForm extends ActionForm {
     public void setAmount(String amount) { this.amount = amount; }
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
+    public String getCsrfToken() { return csrfToken; }
+    public void setCsrfToken(String csrfToken) { this.csrfToken = csrfToken; }
 }

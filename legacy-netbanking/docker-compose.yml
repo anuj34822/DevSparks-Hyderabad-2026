@@ -1,0 +1,18 @@
+version: "3.8"
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: netbanking-app
+    ports:
+      - "8080:8080"
+    volumes:
+      - netbanking-data:/data
+    environment:
+      JAVA_OPTS: "-Dnetbanking.db.path=/data/netbanking.db"
+    restart: unless-stopped
+
+volumes:
+  netbanking-data:
