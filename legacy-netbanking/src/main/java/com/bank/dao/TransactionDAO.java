@@ -29,6 +29,23 @@ public class TransactionDAO {
         }
     }
 
+    /**
+     * Overload that shares a caller-managed connection for atomic transactions (Issue #9).
+     * Does NOT close the connection.
+     */
+    public void create(Connection conn, int fromAccountId, int toAccountId,
+                       java.math.BigDecimal amount, String description) throws SQLException {
+        PreparedStatement stmt = null;
+        try {
+            stmt = conn.prepareStatement("INSERT INTO TRANSACTIONS (from_account, to_account, amount, description) VALUES (?, ?, ?, ?)");
+            stmt.setInt(1, fromAccountId); stmt.setInt(2, toAccountId);
+            stmt.setBigDecimal(3, amount); stmt.setString(4, description);
+            stmt.executeUpdate();
+        } finally {
+            if (stmt != null) try { stmt.close(); } catch (SQLException e) {}
+        }
+    }
+
     public List<Transaction> findByAccountId(int accountId) throws SQLException {
         Connection conn = null; PreparedStatement stmt = null; ResultSet rs = null;
         List<Transaction> list = new ArrayList<Transaction>();
