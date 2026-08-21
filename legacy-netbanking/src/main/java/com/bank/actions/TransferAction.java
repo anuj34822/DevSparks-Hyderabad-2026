@@ -5,6 +5,8 @@ import com.bank.dao.AccountDAO;
 import com.bank.dao.TransactionDAO;
 import com.bank.dao.User;
 import com.bank.forms.TransferForm;
+import com.bank.util.CsrfUtil;
+import com.bank.util.DBUtil;
 import org.apache.struts.action.Action;
 import org.apache.struts.action.ActionForm;
 import org.apache.struts.action.ActionForward;
@@ -14,6 +16,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 import java.math.BigDecimal;
+import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
 
@@ -30,6 +33,12 @@ public class TransferAction extends Action {
         User user = (User) (session != null ? session.getAttribute("user") : null);
         if (user == null) {
             return mapping.findForward("login");
+        }
+
+        // Validate CSRF token before any processing (Issue #2)
+        if (!CsrfUtil.validateToken(request, session)) {
+            request.setAttribute("error", "Invalid or missing security token. Please try again.");
+            return loadFormAndForward(mapping, request, user, "failure");
         }
 
         TransferForm transferForm = (TransferForm) form;
