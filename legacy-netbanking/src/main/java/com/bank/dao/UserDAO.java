@@ -1,6 +1,7 @@
 package com.bank.dao;
 
 import com.bank.util.DBUtil;
+import com.bank.util.PasswordUtil;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -18,10 +19,13 @@ public class UserDAO {
         Connection conn = null; PreparedStatement stmt = null; ResultSet rs = null;
         try {
             conn = DBUtil.getConnection();
-            stmt = conn.prepareStatement("SELECT id, username, password, role FROM USERS WHERE username = ? AND password = ?");
-            stmt.setString(1, username); stmt.setString(2, password);
+            // Fetch by username only; password is verified via BCrypt (Issue #1)
+            stmt = conn.prepareStatement("SELECT id, username, password, role, email FROM USERS WHERE username = ?");
+            stmt.setString(1, username);
             rs = stmt.executeQuery();
-            return rs.next() ? mapRow(rs) : null;
+            if (!rs.next()) return null;
+            User user = mapRow(rs);
+            return PasswordUtil.verify(password, user.getPassword()) ? user : null;
         } finally { close(rs, stmt, conn); }
     }
 
@@ -29,7 +33,7 @@ public class UserDAO {
         Connection conn = null; PreparedStatement stmt = null; ResultSet rs = null;
         try {
             conn = DBUtil.getConnection();
-            stmt = conn.prepareStatement("SELECT id, username, password, role FROM USERS WHERE id = ?");
+            stmt = conn.prepareStatement("SELECT id, username, password, role, email FROM USERS WHERE id = ?");
             stmt.setInt(1, id);
             rs = stmt.executeQuery();
             return rs.next() ? mapRow(rs) : null;
@@ -41,10 +45,20 @@ public class UserDAO {
         List<User> list = new ArrayList<User>();
         try {
             conn = DBUtil.getConnection();
-            stmt = conn.prepareStatement("SELECT id, username, password, role FROM USERS ORDER BY id");
+            stmt = conn.prepareStatement("SELECT id, username, password, role, email FROM USERS ORDER BY id");
             rs = stmt.executeQuery();
             while (rs.next()) { list.add(mapRow(rs)); }
             return list;
+        } finally { close(rs, stmt, conn); }
+    }
+
+    public int count() throws SQLException {
+        Connection conn = null; PreparedStatement stmt = null; ResultSet rs = null;
+        try {
+            conn = DBUtil.getConnection();
+            stmt = conn.prepareStatement("SELECT COUNT(*) FROM USERS");
+            rs = stmt.executeQuery();
+            return rs.next() ? rs.getInt(1) : 0;
         } finally { close(rs, stmt, conn); }
     }
 
@@ -53,7 +67,8 @@ public class UserDAO {
         try {
             conn = DBUtil.getConnection();
             stmt = conn.prepareStatement("INSERT INTO USERS (username, password, role) VALUES (?, ?, ?)");
-            stmt.setString(1, username); stmt.setString(2, password); stmt.setString(3, role != null ? role : "USER");
+            // Hash password before storing (Issue #1)
+            stmt.setString(1, username); stmt.setString(2, PasswordUtil.hash(password)); stmt.setString(3, role != null ? role : "USER");
             stmt.executeUpdate();
         } finally {
             if (stmt != null) try { stmt.close(); } catch (SQLException e) {}
@@ -65,6 +80,7 @@ public class UserDAO {
         User user = new User();
         user.setId(rs.getInt("id")); user.setUsername(rs.getString("username"));
         user.setPassword(rs.getString("password")); user.setRole(rs.getString("role"));
+        user.setEmail(rs.getString("email"));
         return user;
     }
 

@@ -1,5 +1,6 @@
 package com.bank.actions;
 
+import com.bank.dao.AuditLogDAO;
 import com.bank.dao.User;
 import com.bank.dao.UserDAO;
 import com.bank.forms.LoginForm;
@@ -18,6 +19,8 @@ import java.sql.SQLException;
  */
 public class LoginAction extends Action {
 
+    private final AuditLogDAO auditLogDAO = new AuditLogDAO();
+
     @Override
     public ActionForward execute(ActionMapping mapping, ActionForm form,
                                  HttpServletRequest request, HttpServletResponse response)
@@ -25,6 +28,7 @@ public class LoginAction extends Action {
         LoginForm loginForm = (LoginForm) form;
         String username = loginForm.getUsername();
         String password = loginForm.getPassword();
+        String ip = request.getRemoteAddr();
 
         if (username == null || username.trim().isEmpty() ||
             password == null || password.trim().isEmpty()) {
@@ -42,10 +46,12 @@ public class LoginAction extends Action {
         }
 
         if (user == null) {
+            auditLogDAO.log("LOGIN_FAILURE", null, "Failed login attempt for username: " + username.trim(), ip);
             request.setAttribute("error", "Invalid username or password.");
             return mapping.findForward("failure");
         }
 
+        auditLogDAO.log("LOGIN_SUCCESS", user.getId(), "User logged in: " + user.getUsername(), ip);
         HttpSession session = request.getSession(true);
         session.setAttribute("user", user);
         return mapping.findForward("success");

@@ -3,6 +3,7 @@ package com.bank.actions;
 import com.bank.dao.Account;
 import com.bank.dao.AccountDAO;
 import com.bank.dao.User;
+import com.bank.util.CsrfUtil;
 import org.apache.struts.action.Action;
 import org.apache.struts.action.ActionForm;
 import org.apache.struts.action.ActionForward;
@@ -16,6 +17,7 @@ import java.util.List;
 
 /**
  * Struts Action - loads transfer form with user's accounts.
+ * Generates a CSRF token for the form (Issue #2).
  */
 public class TransferFormAction extends Action {
 
@@ -37,6 +39,9 @@ public class TransferFormAction extends Action {
             request.setAttribute("error", "Database error.");
         }
 
+        // Generate and expose CSRF token for the transfer form (Issue #2)
+        String csrfToken = CsrfUtil.generateToken(request.getSession(true));
+        request.setAttribute("csrfToken", csrfToken);
         request.setAttribute("accounts", accounts);
         request.setAttribute("user", user);
         return mapping.findForward("success");

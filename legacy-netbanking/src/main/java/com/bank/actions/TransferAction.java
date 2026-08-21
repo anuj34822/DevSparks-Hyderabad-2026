@@ -2,9 +2,13 @@ package com.bank.actions;
 
 import com.bank.dao.Account;
 import com.bank.dao.AccountDAO;
+import com.bank.dao.AuditLogDAO;
 import com.bank.dao.TransactionDAO;
 import com.bank.dao.User;
 import com.bank.forms.TransferForm;
+import com.bank.util.CsrfUtil;
+import com.bank.util.DBUtil;
+import com.bank.util.EmailService;
 import org.apache.struts.action.Action;
 import org.apache.struts.action.ActionForm;
 import org.apache.struts.action.ActionForward;
@@ -14,6 +18,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 import java.math.BigDecimal;
+import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
 
@@ -21,6 +26,8 @@ import java.util.List;
  * Struts Action - business logic for fund transfer inline.
  */
 public class TransferAction extends Action {
+
+    private final AuditLogDAO auditLogDAO = new AuditLogDAO();
 
     @Override
     public ActionForward execute(ActionMapping mapping, ActionForm form,
@@ -30,6 +37,12 @@ public class TransferAction extends Action {
         User user = (User) (session != null ? session.getAttribute("user") : null);
         if (user == null) {
             return mapping.findForward("login");
+        }
+
+        // Validate CSRF token before any processing (Issue #2)
+        if (!CsrfUtil.validateToken(request, session)) {
+            request.setAttribute("error", "Invalid or missing security token. Please try again.");
+            return loadFormAndForward(mapping, request, user, "failure");
         }
 
         TransferForm transferForm = (TransferForm) form;
@@ -99,6 +112,21 @@ public class TransferAction extends Action {
             request.setAttribute("error", "Transfer failed. Please try again.");
             return loadFormAndForward(mapping, request, user, "failure");
         }
+
+        auditLogDAO.log("TRANSFER", user.getId(),
+                "Transfer of " + amount + " from account " + fromAccount.getAccountNumber() +
+                " to " + toAccountNumber, request.getRemoteAddr());
+
+        // Fire-and-forget email notification (Issue #7)
+        final BigDecimal finalAmount = amount;
+        final String finalToAccountNumber = toAccountNumber;
+        final String senderEmail = user.getEmail();
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                EmailService.sendTransferConfirmation(senderEmail, finalAmount, finalToAccountNumber);
+            }
+        }).start();
 
         request.setAttribute("amount", amount);
         request.setAttribute("toAccountNumber", toAccountNumber);

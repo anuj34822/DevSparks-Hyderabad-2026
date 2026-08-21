@@ -17,6 +17,10 @@
         if (error != null) { %><p class="error-msg"><%= error %></p><% }
         List accounts = (List) request.getAttribute("accounts");
         Integer selectedAccountId = (Integer) request.getAttribute("selectedAccountId");
+        Integer currentPage = (Integer) request.getAttribute("currentPage");
+        Integer totalPages  = (Integer) request.getAttribute("totalPages");
+        if (currentPage == null) currentPage = 1;
+        if (totalPages  == null) totalPages  = 1;
         if (accounts != null && !accounts.isEmpty()) {
     %>
     <form action="<%= ctx %>/transactionHistory.do" method="get">
@@ -50,6 +54,26 @@
         </tr>
     <% } %>
     </table>
+    <%-- Download statement --%>
+    <% if (selectedAccountId != null) { %>
+    <p><a href="<%= ctx %>/statementPdf.do?accountId=<%= selectedAccountId %>">&#128196; Download Statement (PDF)</a></p>
+    <% } %>
+    <%-- Pagination controls --%>
+    <% if (selectedAccountId != null) { %>
+    <div class="pagination" style="margin-top:10px;">
+        <% if (currentPage > 1) { %>
+        <a href="<%= ctx %>/transactionHistory.do?accountId=<%= selectedAccountId %>&page=<%= currentPage - 1 %>">&laquo; Previous</a>
+        <% } else { %>
+        <span class="disabled">&laquo; Previous</span>
+        <% } %>
+        &nbsp; Page <%= currentPage %> of <%= totalPages %> &nbsp;
+        <% if (currentPage < totalPages) { %>
+        <a href="<%= ctx %>/transactionHistory.do?accountId=<%= selectedAccountId %>&page=<%= currentPage + 1 %>">Next &raquo;</a>
+        <% } else { %>
+        <span class="disabled">Next &raquo;</span>
+        <% } %>
+    </div>
+    <% } %>
     <% } else if (selectedAccountId != null) { %><p>No transactions for this account.</p><% } %>
 </div>
 <jsp:include page="/common/footer.jsp"/>
