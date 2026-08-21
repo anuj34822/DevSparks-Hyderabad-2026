@@ -71,6 +71,21 @@ public class AccountDAO {
         } finally { close(null, stmt, conn); }
     }
 
+    /**
+     * Overload that shares a caller-managed connection for atomic transactions (Issue #9).
+     * Does NOT close the connection.
+     */
+    public void updateBalance(Connection conn, int accountId, java.math.BigDecimal newBalance) throws SQLException {
+        PreparedStatement stmt = null;
+        try {
+            stmt = conn.prepareStatement("UPDATE ACCOUNTS SET balance = ? WHERE id = ?");
+            stmt.setBigDecimal(1, newBalance); stmt.setInt(2, accountId);
+            stmt.executeUpdate();
+        } finally {
+            if (stmt != null) try { stmt.close(); } catch (SQLException e) {}
+        }
+    }
+
     public void create(int userId, String accountNumber, java.math.BigDecimal balance) throws SQLException {
         Connection conn = null; PreparedStatement stmt = null;
         try {

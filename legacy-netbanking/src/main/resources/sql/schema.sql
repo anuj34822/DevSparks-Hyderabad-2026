@@ -31,3 +31,15 @@ CREATE TABLE IF NOT EXISTS TRANSACTIONS (
 CREATE INDEX IF NOT EXISTS idx_accounts_user_id ON ACCOUNTS(user_id);
 CREATE INDEX IF NOT EXISTS idx_transactions_from ON TRANSACTIONS(from_account);
 CREATE INDEX IF NOT EXISTS idx_transactions_to ON TRANSACTIONS(to_account);
+
+-- Audit log table (Issue #6)
+CREATE TABLE IF NOT EXISTS AUDIT_LOG (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    event_type VARCHAR(50) NOT NULL,
+    user_id INTEGER,
+    description VARCHAR(500),
+    ip_address VARCHAR(50),
+    timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_audit_log_timestamp ON AUDIT_LOG(timestamp DESC);

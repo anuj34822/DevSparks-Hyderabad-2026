@@ -19,6 +19,8 @@
         if (accounts == null || accounts.isEmpty()) { %><p>No accounts available for transfer.</p>
     <% } else { %>
     <form action="<%= ctx %>/transfer.do" method="post">
+        <%-- CSRF synchroniser token (Issue #2) --%>
+        <input type="hidden" name="csrfToken" value="<%= request.getAttribute("csrfToken") != null ? request.getAttribute("csrfToken") : "" %>"/>
         <table class="form-table" border="0">
             <tr><td>From Account:</td><td><select name="fromAccountId" required>
                 <option value="">-- Select --</option>
