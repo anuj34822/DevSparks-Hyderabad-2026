@@ -1,9 +1,10 @@
 -- Seed data for Legacy Netbanking
--- Passwords stored in plain text (intentionally insecure legacy app)
+-- Passwords are BCrypt hashes (work factor 12) — Issue #1
+-- Plaintext: admin=admin123, user1=password1, user2=password2
 
-INSERT OR IGNORE INTO USERS (id, username, password, role) VALUES (1, 'admin', 'admin123', 'ADMIN');
-INSERT OR IGNORE INTO USERS (id, username, password, role) VALUES (2, 'user1', 'password1', 'USER');
-INSERT OR IGNORE INTO USERS (id, username, password, role) VALUES (3, 'user2', 'password2', 'USER');
+INSERT OR IGNORE INTO USERS (id, username, password, role, email) VALUES (1, 'admin', '$2a$12$t5aUW2cr99fYVJMDe6k1r.OMramH/KhL0G6JbCBk.AbhEX2S9RRcm', 'ADMIN', 'admin@bank.example.com');
+INSERT OR IGNORE INTO USERS (id, username, password, role, email) VALUES (2, 'user1', '$2a$12$Hadb98Ixnm1cMsew9oEBkOaDl.2QxSF6YfNXv45vSNDR9iihJWgWq', 'USER', 'user1@bank.example.com');
+INSERT OR IGNORE INTO USERS (id, username, password, role, email) VALUES (3, 'user2', '$2a$12$dBz0C6zcqFuyHtcfw4/iHeutVfxl7.9D6VR1HeuYvuGzltLYrA9tO', 'USER', 'user2@bank.example.com');
 
 INSERT OR IGNORE INTO ACCOUNTS (id, user_id, account_number, balance) VALUES (1, 1, 'ADMIN001', 10000.00);
 INSERT OR IGNORE INTO ACCOUNTS (id, user_id, account_number, balance) VALUES (2, 2, 'ACC1001', 5000.00);
