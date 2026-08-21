@@ -9,6 +9,11 @@
 <jsp:include page="/common/header.jsp"/>
 <div class="content">
     <h2>Admin - Manage Users</h2>
+    <p>
+        <a href="<%= ctx %>/adminUsers.do">Users</a> |
+        <a href="<%= ctx %>/adminAccounts.do">Accounts</a> |
+        <a href="<%= ctx %>/adminAuditLog.do">Audit Log</a>
+    </p>
     <% String error = (String) request.getAttribute("error"); if (error != null) { %><p class="error-msg"><%= error %></p><% } %>
     <p><a href="<%= ctx %>/admin/createUser.jsp">Create New User</a></p>
     <% List users = (List) request.getAttribute("users"); if (users != null && !users.isEmpty()) { %>

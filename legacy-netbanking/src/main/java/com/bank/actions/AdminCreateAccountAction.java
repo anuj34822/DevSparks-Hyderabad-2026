@@ -1,6 +1,7 @@
 package com.bank.actions;
 
 import com.bank.dao.AccountDAO;
+import com.bank.dao.AuditLogDAO;
 import com.bank.dao.User;
 import com.bank.forms.AdminAccountForm;
 import org.apache.struts.action.Action;
@@ -18,6 +19,8 @@ import java.sql.SQLException;
  * Admin action - create account.
  */
 public class AdminCreateAccountAction extends Action {
+
+    private final AuditLogDAO auditLogDAO = new AuditLogDAO();
 
     @Override
     public ActionForward execute(ActionMapping mapping, ActionForm form,
@@ -59,6 +62,8 @@ public class AdminCreateAccountAction extends Action {
             return mapping.findForward("failure");
         }
 
+        auditLogDAO.log("ADMIN_CREATE_ACCOUNT", user.getId(),
+                "Admin created account: " + accountNumber.trim() + " for userId=" + userId, request.getRemoteAddr());
         return mapping.findForward("success");
     }
 }

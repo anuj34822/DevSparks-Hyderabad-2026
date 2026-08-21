@@ -1,5 +1,6 @@
 package com.bank.actions;
 
+import com.bank.dao.AuditLogDAO;
 import com.bank.dao.User;
 import com.bank.dao.UserDAO;
 import com.bank.forms.AdminUserForm;
@@ -17,6 +18,8 @@ import java.sql.SQLException;
  * Admin action - create user.
  */
 public class AdminCreateUserAction extends Action {
+
+    private final AuditLogDAO auditLogDAO = new AuditLogDAO();
 
     @Override
     public ActionForward execute(ActionMapping mapping, ActionForm form,
@@ -47,6 +50,8 @@ public class AdminCreateUserAction extends Action {
             return mapping.findForward("failure");
         }
 
+        auditLogDAO.log("ADMIN_CREATE_USER", user.getId(),
+                "Admin created user: " + username.trim(), request.getRemoteAddr());
         return mapping.findForward("success");
     }
 }
